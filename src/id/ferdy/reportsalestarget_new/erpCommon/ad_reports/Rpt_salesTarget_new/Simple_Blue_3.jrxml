@@ -1,0 +1,2551 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="report2" pageWidth="1100" pageHeight="1500" columnWidth="1060" leftMargin="20" rightMargin="20" topMargin="20" bottomMargin="20" uuid="78af0064-2901-40ba-84cc-e895a8ced13a">
+	<property name="ireport.zoom" value="1.610510000000012"/>
+	<property name="ireport.x" value="0"/>
+	<property name="ireport.y" value="0"/>
+	<style name="table">
+		<box>
+			<pen lineWidth="1.0" lineColor="#000000"/>
+		</box>
+	</style>
+	<style name="table_TH" mode="Opaque" backcolor="#F0F8FF">
+		<box>
+			<pen lineWidth="0.5" lineColor="#000000"/>
+		</box>
+	</style>
+	<style name="table_CH" mode="Opaque" backcolor="#BFE1FF">
+		<box>
+			<pen lineWidth="0.5" lineColor="#000000"/>
+		</box>
+	</style>
+	<style name="table_TD" mode="Opaque" backcolor="#FFFFFF">
+		<box>
+			<pen lineWidth="0.5" lineColor="#000000"/>
+		</box>
+	</style>
+	<style name="GrowthStyle">
+		<conditionalStyle>
+			<conditionExpression><![CDATA[$F{Growth} != null && $F{Growth}.toLowerCase().contains("baik")]]></conditionExpression>
+			<style backcolor="#99CCFF"/>
+		</conditionalStyle>
+		<conditionalStyle>
+			<conditionExpression><![CDATA[$F{Growth} != null && $F{Growth}.toLowerCase().contains("cukup")]]></conditionExpression>
+			<style backcolor="#CCFFCC"/>
+		</conditionalStyle>
+		<conditionalStyle>
+			<conditionExpression><![CDATA[$F{Growth} != null && $F{Growth}.toLowerCase().contains("kurang")]]></conditionExpression>
+			<style backcolor="#FFFF66"/>
+		</conditionalStyle>
+		<conditionalStyle>
+			<conditionExpression><![CDATA[$F{Growth} != null && $F{Growth}.toLowerCase().contains("buruk")]]></conditionExpression>
+			<style backcolor="#FFCCCC"/>
+		</conditionalStyle>
+	</style>
+	<style name="AchievementStyle">
+		<conditionalStyle>
+			<conditionExpression><![CDATA[$F{Achievement} != null && $F{Achievement}.toLowerCase().contains("baik")]]></conditionExpression>
+			<style backcolor="#99CCFF"/>
+		</conditionalStyle>
+		<conditionalStyle>
+			<conditionExpression><![CDATA[$F{Achievement} != null && $F{Achievement}.toLowerCase().contains("cukup")]]></conditionExpression>
+			<style backcolor="#CCFFCC"/>
+		</conditionalStyle>
+		<conditionalStyle>
+			<conditionExpression><![CDATA[$F{Achievement} != null && $F{Achievement}.toLowerCase().contains("kurang")]]></conditionExpression>
+			<style backcolor="#FFFF66"/>
+		</conditionalStyle>
+		<conditionalStyle>
+			<conditionExpression><![CDATA[$F{Achievement} != null && $F{Achievement}.toLowerCase().contains("buruk")]]></conditionExpression>
+			<style backcolor="#FFCCCC"/>
+		</conditionalStyle>
+	</style>
+	<subDataset name="Table Dataset 1" uuid="76251793-7b6c-4820-95d7-0b9752bd3506"/>
+	<parameter name="fromPeriod1" class="java.util.Date"/>
+	<parameter name="toPeriod1" class="java.util.Date"/>
+	<parameter name="fromPeriod2" class="java.util.Date"/>
+	<parameter name="toPeriod2" class="java.util.Date"/>
+	<parameter name="periodNameFromPeriod2" class="java.lang.String" isForPrompting="false">
+		<defaultValueExpression><![CDATA[new java.text.SimpleDateFormat("MMM-yy", java.util.Locale.ENGLISH).format($P{fromPeriod2}).replace(".", "")]]></defaultValueExpression>
+	</parameter>
+	<parameter name="dateFromPeriod1" class="java.lang.String" isForPrompting="false">
+		<defaultValueExpression><![CDATA[new java.text.SimpleDateFormat("dd-MM-yyyy", java.util.Locale.ENGLISH).format($P{fromPeriod1})]]></defaultValueExpression>
+	</parameter>
+	<parameter name="dateFromPeriod2" class="java.lang.String" isForPrompting="false">
+		<defaultValueExpression><![CDATA[new java.text.SimpleDateFormat("dd-MM-yyyy", java.util.Locale.ENGLISH).format($P{fromPeriod2})]]></defaultValueExpression>
+	</parameter>
+	<parameter name="dateToPeriod1" class="java.lang.String" isForPrompting="false">
+		<defaultValueExpression><![CDATA[new java.text.SimpleDateFormat("dd-MM-yyyy", java.util.Locale.ENGLISH).format($P{toPeriod1})]]></defaultValueExpression>
+	</parameter>
+	<parameter name="dateToPeriod2" class="java.lang.String" isForPrompting="false">
+		<defaultValueExpression><![CDATA[new java.text.SimpleDateFormat("dd-MM-yyyy", java.util.Locale.ENGLISH).format($P{toPeriod2})]]></defaultValueExpression>
+	</parameter>
+	<queryString>
+		<![CDATA[with
+    order_line_period1 as (
+        select
+            m_product_category.em_gse_salesdokter as "em_gse_salesdokter",
+            qtyinvoiced * (
+                case
+                    when pricelist = 0 then priceactual
+                    else pricelist
+                end
+            ) + (em_lgds_discount + em_lgds_discountamt) as "grandtotal_lines",
+            qtyinvoiced * (
+                case
+                    when pricelist = 0 then priceactual
+                    else pricelist
+                end
+            ) as "grandtotal_lines_no_disc",
+            ad_org.ad_org_id as "org_id",
+            ad_org.name as "org_name",
+            c_bpartner.name as "bpartner_name",
+            c_bp_group.name as "bpartner_group_name",
+            c_doctype.name as "doctype_name",
+            m_product.name as "product_name",
+            m_product_category.name as "product_category_name",
+            m_product_category.value as "product_category_value",
+            ksed_groupcategory.name as "ksed_groupcategory_name",
+            c_order.em_gse_tipetransaksi as "em_gse_tipetransaksi",
+            c_bpartner.c_bpartner_id as "c_bpartner_id",
+            c_bpartner.iscustomer as is_customer,
+            c_order.em_esm_status_pasien as status_pasien,
+            c_orderline.qtyinvoiced as qtyinvoiced,
+            c_orderline.c_order_id as c_order_id
+        from
+            c_orderline
+            left join ad_org on c_orderline.ad_org_id = ad_org.ad_org_id
+            left join c_bpartner on c_orderline.c_bpartner_id = c_bpartner.c_bpartner_id
+            left join c_bp_group on c_bpartner.c_bp_group_id = c_bp_group.c_bp_group_id
+            left join c_order on c_orderline.c_order_id = c_order.c_order_id
+            left join c_doctype on c_order.c_doctype_id = c_doctype.c_doctype_id
+            left join m_product on c_orderline.m_product_id = m_product.m_product_id
+            left join m_product_category on m_product.m_product_category_id = m_product_category.m_product_category_id
+            left join ksed_groupcategory on m_product.em_ksed_groupcategory_id = ksed_groupcategory.ksed_groupcategory_id
+            --left join c_invoice on c_invoice.c_order_id = c_order.c_order_id
+        where
+            c_order.issotrx = 'Y'
+            and c_order.docstatus = 'CO'
+            and c_order.dateordered between $P{fromPeriod1} and $P{toPeriod1}
+    ),
+    order_line_period2 as (
+        select
+            m_product_category.em_gse_salesdokter as "em_gse_salesdokter",
+            qtyinvoiced * (
+                case
+                    when pricelist = 0 then priceactual
+                    else pricelist
+                end
+            ) + (em_lgds_discount + em_lgds_discountamt) as "grandtotal_lines",
+            qtyinvoiced * (
+                case
+                    when pricelist = 0 then priceactual
+                    else pricelist
+                end
+            ) as "grandtotal_lines_no_disc",
+            ad_org.ad_org_id as "org_id",
+            ad_org.name as "org_name",
+            c_bpartner.name as "bpartner_name",
+            c_bp_group.name as "bpartner_group_name",
+            c_doctype.name as "doctype_name",
+            m_product.name as "product_name",
+            m_product_category.name as "product_category_name",
+            m_product_category.value as "product_category_value",
+            ksed_groupcategory.name as "ksed_groupcategory_name",
+            c_order.em_gse_tipetransaksi as "em_gse_tipetransaksi",
+            c_bpartner.c_bpartner_id as "c_bpartner_id",
+            c_bpartner.iscustomer as is_customer,
+            c_order.em_esm_status_pasien as status_pasien,
+            c_orderline.qtyinvoiced as qtyinvoiced,
+            c_orderline.c_order_id as c_order_id
+        from
+            c_orderline
+            left join ad_org on c_orderline.ad_org_id = ad_org.ad_org_id
+            left join c_bpartner on c_orderline.c_bpartner_id = c_bpartner.c_bpartner_id
+            left join c_bp_group on c_bpartner.c_bp_group_id = c_bp_group.c_bp_group_id
+            left join c_order on c_orderline.c_order_id = c_order.c_order_id
+            left join c_doctype on c_order.c_doctype_id = c_doctype.c_doctype_id
+            left join m_product on c_orderline.m_product_id = m_product.m_product_id
+            left join m_product_category on m_product.m_product_category_id = m_product_category.m_product_category_id
+            left join ksed_groupcategory on m_product.em_ksed_groupcategory_id = ksed_groupcategory.ksed_groupcategory_id
+            --left join c_invoice on c_invoice.c_order_id = c_order.c_order_id
+        where
+            c_order.issotrx = 'Y'
+            and c_order.docstatus = 'CO'
+            and c_order.dateordered between $P{fromPeriod2} and $P{toPeriod2}
+    ),
+    total_pasien_baru1 as (
+        select
+            count(em_esm_status_pasien) as pasien_lama,
+            ad_org.name as klinik_name
+        from
+            c_order
+            --left join c_invoice on c_invoice.c_order_id = c_order.c_order_id
+            left join c_bpartner on c_bpartner.c_bpartner_id = c_order.c_bpartner_id
+            left join ad_org on ad_org.ad_org_id = c_order.ad_org_id
+        where
+            c_order.issotrx = 'Y'
+            and c_order.docstatus = 'CO'
+            and c_bpartner.iscustomer = 'Y'
+            and c_order.em_gse_tipetransaksi in ('DR')
+            and c_order.dateordered between $P{fromPeriod1} and $P{toPeriod1}
+            and em_esm_status_pasien = 'PB'
+        group by
+            ad_org.ad_org_id
+    ),
+    total_pasien_baru2 as (
+        select
+            count(em_esm_status_pasien) as pasien_lama,
+            ad_org.name as klinik_name
+        from
+            c_order
+            --left join c_invoice on c_invoice.c_order_id = c_order.c_order_id
+            left join c_bpartner on c_bpartner.c_bpartner_id = c_order.c_bpartner_id
+            left join ad_org on ad_org.ad_org_id = c_order.ad_org_id
+        where
+            c_order.issotrx = 'Y'
+            and c_order.docstatus = 'CO'
+            and c_bpartner.iscustomer = 'Y'
+            and c_order.em_gse_tipetransaksi in ('DR')
+            and c_order.dateordered between $P{fromPeriod2} and $P{toPeriod2}
+            and em_esm_status_pasien = 'PB'
+        group by
+            ad_org.ad_org_id
+    ),
+    total_pasien_lama1 as (
+        select
+            count(em_esm_status_pasien) as pasien_lama,
+            ad_org.name as klinik_name
+        from
+            c_order
+           -- left join c_invoice on c_invoice.c_order_id = c_order.c_order_id
+            left join c_bpartner on c_bpartner.c_bpartner_id = c_order.c_bpartner_id
+            left join ad_org on ad_org.ad_org_id = c_order.ad_org_id
+        where
+            c_order.issotrx = 'Y'
+            and c_order.docstatus = 'CO'
+            and c_bpartner.iscustomer = 'Y'
+            and c_order.em_gse_tipetransaksi in ('DR')
+            and c_order.dateordered between $P{fromPeriod1} and $P{toPeriod1}
+            and em_esm_status_pasien = 'PL'
+        group by
+            ad_org.ad_org_id
+    ),
+    total_pasien_lama2 as (
+        select
+            count(em_esm_status_pasien) as pasien_lama,
+            ad_org.name as klinik_name
+        from
+            c_order
+            --left join c_invoice on c_invoice.c_order_id = c_order.c_order_id
+            left join c_bpartner on c_bpartner.c_bpartner_id = c_order.c_bpartner_id
+            left join ad_org on ad_org.ad_org_id = c_order.ad_org_id
+        where
+            c_order.issotrx = 'Y'
+            and c_order.docstatus = 'CO'
+            and c_bpartner.iscustomer = 'Y'
+            and c_order.em_gse_tipetransaksi in ('DR')
+            and c_order.dateordered between $P{fromPeriod2} and $P{toPeriod2}
+            and em_esm_status_pasien = 'PL'
+        group by
+            ad_org.ad_org_id
+    ),
+    sales_target as (
+        select
+            frstn_salestarget_line.*,
+            c_period.name as "c_period_name",
+            c_bp_group.name as "c_bp_group_name",
+            c_doctype.name as "c_doctype_name",
+            ad_org.name as "klinik_name",
+            ksed_groupcategory.name as groupcategory_name
+        from
+            frstn_salestarget_line
+            left join frstn_salestarget on frstn_salestarget_line.frstn_salestarget_id = frstn_salestarget.frstn_salestarget_id
+            left join c_period on frstn_salestarget.c_period_id = c_period.c_period_id
+            left join c_bp_group on frstn_salestarget_line.c_bp_group_id = c_bp_group.c_bp_group_id
+            left join c_doctype on frstn_salestarget_line.c_doctype_id = c_doctype.c_doctype_id
+            left join ad_org on frstn_salestarget_line.org_klinik_id = ad_org.ad_org_id
+            left join ksed_groupcategory on ksed_groupcategory.ksed_groupcategory_id = frstn_salestarget_line.groupcategory_id
+        where
+            c_period.name in (
+                WITH RECURSIVE
+                    month_list AS (
+                        SELECT
+                        DATE_TRUNC('month', CAST($P{fromPeriod2} AS timestamp)) AS month_date
+                    UNION ALL
+                    SELECT
+                        month_date + INTERVAL '1 month'
+                    FROM
+                        month_list
+                    WHERE
+                        month_date + INTERVAL '1 month' <= CAST($P{toPeriod2} AS timestamp)
+                    )
+                SELECT
+                    TO_CHAR(month_date, 'Mon-YY') AS month_name
+                FROM
+                    month_list
+            )
+    ),
+    klinik_period1 as (
+        select
+            org_name as "Name",
+            sum(grandtotal_lines) as "Period 1"
+        from
+            order_line_period1
+        where
+            org_name != 'Kantor Pusat'
+        group by
+            org_name
+        order by
+            org_name
+    ),
+    klinik_period2 as (
+        select
+            org_name as "Name",
+            sum(grandtotal_lines) as "Period 2"
+        from
+            order_line_period2
+        where
+            org_name != 'Kantor Pusat'
+        group by
+            org_name
+        order by
+            org_name
+    ),
+    list_klinik as (
+        select
+            name as klinik_name
+        from
+            ad_org
+        where
+            name like '%Klinik%'
+            and name != 'Klinik'
+            and name != 'Klinik Pusat'
+    ),
+    treatment_doctor1 as (
+        select
+            coalesce(count(*), 0) as "Period 1 per Partner",
+            ksed_groupcategory_name as original_name,
+            coalesce(
+                case
+                    when ksed_groupcategory_name like '%Botox%' then count(*)
+                    else sum(qtyinvoiced)
+                end,
+                0
+            ) as "Period 1"
+        from
+            order_line_period1
+        where
+            lower(ksed_groupcategory_name) like '%treatment doctor%'
+            -- and em_gse_salesdokter = 'Y'
+        group by
+            ksed_groupcategory_name
+    ),
+    treatment_doctor2 as (
+        select
+            coalesce(count(*), 0) as "Period 2 per Partner",
+            coalesce(
+                case
+                    when ksed_groupcategory_name like '%Botox%' then count(*)
+                    else sum(qtyinvoiced)
+                end,
+                0
+            ) as "Period 2",
+            ksed_groupcategory_name as original_name
+        from
+            order_line_period2
+        where
+            lower(ksed_groupcategory_name) like '%treatment doctor%'
+            -- and em_gse_salesdokter = 'Y'
+        group by
+            ksed_groupcategory_name
+    ),
+    list_treatment_doctor as (
+        select
+            name as original_name
+        from
+            ksed_groupcategory
+        where
+            lower(name) like '%treatment doctor%'
+    ),
+    total_pasien_period1 as (
+        select
+            (
+                (
+                    (
+                        select
+                            sum(pasien_lama)
+                        from
+                            total_pasien_baru1
+                    ) + (
+                        select
+                            sum(pasien_lama)
+                        from
+                            total_pasien_lama1
+                    )
+                ) + (
+                    select
+                        count(distinct c_order_id)
+                    from
+                        order_line_period1
+                    where
+                        is_customer = 'Y'
+                        and status_pasien in ('PL')
+                        and em_gse_tipetransaksi in ('PK', 'PKO')
+                ) + (
+                    select
+                        count(distinct c_order_id)
+                    from
+                        order_line_period1
+                    where
+                        is_customer = 'Y'
+                        and status_pasien in ('PB')
+                        and em_gse_tipetransaksi in ('PK', 'PKO')
+                ) + (
+                    select
+                        count(distinct c_order_id)
+                    from
+                        order_line_period1
+                    where
+                        is_customer = 'Y'
+                        and status_pasien in ('PL')
+                        and em_gse_tipetransaksi in ('TO', 'TOO')
+                ) + (
+                    select
+                        count(distinct c_order_id)
+                    from
+                        order_line_period1
+                    where
+                        is_customer = 'Y'
+                        and status_pasien in ('PB')
+                        and em_gse_tipetransaksi in ('TO', 'TOO')
+                )
+            ) as total_pasien
+    ),
+    total_pasien_period2 as (
+        select
+            (
+                (
+                    (
+                        select
+                            sum(pasien_lama)
+                        from
+                            total_pasien_baru2
+                    ) + (
+                        select
+                            sum(pasien_lama)
+                        from
+                            total_pasien_lama2
+                    )
+                ) + (
+                    select
+                        count(distinct c_order_id)
+                    from
+                        order_line_period2
+                    where
+                        is_customer = 'Y'
+                        and status_pasien in ('PL')
+                        and em_gse_tipetransaksi in ('PK', 'PKO')
+                ) + (
+                    select
+                        count(distinct c_order_id)
+                    from
+                        order_line_period2
+                    where
+                        is_customer = 'Y'
+                        and status_pasien in ('PB')
+                        and em_gse_tipetransaksi in ('PK', 'PKO')
+                ) + (
+                    select
+                        count(distinct c_order_id)
+                    from
+                        order_line_period2
+                    where
+                        is_customer = 'Y'
+                        and status_pasien in ('PL')
+                        and em_gse_tipetransaksi in ('TO', 'TOO')
+                ) + (
+                    select
+                        count(distinct c_order_id)
+                    from
+                        order_line_period2
+                    where
+                        is_customer = 'Y'
+                        and status_pasien in ('PB')
+                        and em_gse_tipetransaksi in ('TO', 'TOO')
+                )
+            ) as total_pasien
+    ),
+    buying_power_per_klinik1 as (
+        select
+            *,
+            COALESCE(
+                COALESCE(sales_treatment + sales_produk_treatment, 0) / NULLIF(pasien_lama + pasien_baru, 0),
+                0
+            ) AS buying_power
+        from
+            (
+                select
+                    klinik,
+                    (
+                        select
+                            pasien_lama
+                        from
+                            total_pasien_baru1
+                        where
+                            klinik_name = klinik
+                    ) as pasien_baru,
+                    (
+                        select
+                            pasien_lama
+                        from
+                            total_pasien_lama1
+                        where
+                            klinik_name = klinik
+                    ) as pasien_lama,
+                    (
+                        select
+                            sum(grandtotal_lines_no_disc)
+                        from
+                            order_line_period1
+                        where
+                            org_name = klinik
+                            and em_gse_tipetransaksi IN ('DR')
+                            and product_category_value in (
+                                'PC00012',
+                                'PC00027',
+                                'PC00028',
+                                'PC00019',
+                                'PC00029',
+                                'PC00030',
+                                'PC00032',
+                                'PC00024',
+                                'PC00013',
+                                'PC00014'
+                            )
+                    ) as sales_treatment,
+                    (
+                        select
+                            sum(grandtotal_lines)
+                        from
+                            order_line_period1
+                        where
+                            em_gse_tipetransaksi in ('TR', 'TRO')
+                            and org_name = klinik
+                    ) as sales_produk_treatment
+                from
+                    (
+                        select
+                            klinik,
+                            CASE
+                                WHEN status_pasien = 'PL' THEN pasien_lama
+                                ELSE 0
+                            END AS pasien_lama,
+                            CASE
+                                WHEN status_pasien = 'PB' THEN pasien_baru
+                                ELSE 0
+                            END AS pasien_baru
+                        from
+                            (
+                                select
+                                    org_name as klinik,
+                                    status_pasien,
+                                    count(distinct c_bpartner_id) as pasien_baru,
+                                    count(distinct c_bpartner_id) as pasien_lama
+                                from
+                                    order_line_period1
+                                where
+                                    is_customer = 'Y'
+                                    and em_gse_tipetransaksi in ('DR')
+                                group by
+                                    org_name,
+                                    status_pasien
+                            ) as data
+                    ) as data
+                group by
+                    klinik
+            ) as data
+    ),
+    buying_power_per_klinik2 as (
+        select
+            *,
+            COALESCE(
+                COALESCE(sales_treatment + sales_produk_treatment, 0) / NULLIF(pasien_lama + pasien_baru, 0),
+                0
+            ) AS buying_power
+        from
+            (
+                select
+                    klinik,
+                    (
+                        select
+                            pasien_lama
+                        from
+                            total_pasien_baru2
+                        where
+                            klinik_name = klinik
+                    ) as pasien_baru,
+                    (
+                        select
+                            pasien_lama
+                        from
+                            total_pasien_lama2
+                        where
+                            klinik_name = klinik
+                    ) as pasien_lama,
+                    (
+                        select
+                            sum(grandtotal_lines_no_disc)
+                        from
+                            order_line_period2
+                        where
+                            org_name = klinik
+                            and em_gse_tipetransaksi IN ('DR')
+                            and product_category_value in (
+                                'PC00012',
+                                'PC00027',
+                                'PC00028',
+                                'PC00019',
+                                'PC00029',
+                                'PC00030',
+                                'PC00032',
+                                'PC00024',
+                                'PC00013',
+                                'PC00014'
+                            )
+                    ) as sales_treatment,
+                    (
+                        select
+                            sum(grandtotal_lines)
+                        from
+                            order_line_period2
+                        where
+                            em_gse_tipetransaksi in ('TR', 'TRO')
+                            and org_name = klinik
+                    ) as sales_produk_treatment
+                from
+                    (
+                        select
+                            klinik,
+                            CASE
+                                WHEN status_pasien = 'PL' THEN pasien_lama
+                                ELSE 0
+                            END AS pasien_lama,
+                            CASE
+                                WHEN status_pasien = 'PB' THEN pasien_baru
+                                ELSE 0
+                            END AS pasien_baru
+                        from
+                            (
+                                select
+                                    org_name as klinik,
+                                    status_pasien,
+                                    count(distinct c_bpartner_id) as pasien_baru,
+                                    count(distinct c_bpartner_id) as pasien_lama
+                                from
+                                    order_line_period2
+                                where
+                                    is_customer = 'Y'
+                                    and em_gse_tipetransaksi in ('DR')
+                                group by
+                                    org_name,
+                                    status_pasien
+                            ) as data
+                    ) as data
+                group by
+                    klinik
+            ) as data
+    )
+select
+    "Name",
+    coalesce(
+        to_char(
+            round(nullif("Period 1", 0), 2),
+            'FM999G999G999G999G999D00'
+        ),
+        '0.00'
+    ) as "Period 1",
+    coalesce(
+        round(
+            "Period 1" / nullif("Pembanding Period 1", 0) * 100,
+            2
+        ) || '%',
+        '0.00%'
+    ) as "Proporsi Period 1",
+    coalesce(
+        to_char(
+            round(nullif("Period 2", 0), 2),
+            'FM999G999G999G999G999D00'
+        ),
+        '0.00'
+    ) as "Period 2",
+    coalesce(
+        round(
+            "Period 2" / nullif("Pembanding Period 2", 0) * 100,
+            2
+        ) || '%',
+        '0.00%'
+    ) as "Proporsi Period 2",
+    coalesce(
+        to_char(
+            (round(nullif("Target", 0), 2)),
+            'FM999G999G999G999G999D00'
+        ),
+        '0.00'
+    ) as "Target",
+    coalesce(
+        round(
+            (("Period 2" - "Period 1") / nullif("Period 1", 0)) * 100,
+            2
+        ) || '%',
+        '0.00%'
+    ) || ' (' || case
+        when (("Period 2" - "Period 1") / nullif("Period 1", 0)) * 100 is null then 'Cukup'
+        when (("Period 2" - "Period 1") / nullif("Period 1", 0)) * 100 > 10 then 'Baik'
+        when (("Period 2" - "Period 1") / nullif("Period 1", 0)) * 100 >= 0 then 'Cukup'
+        when (("Period 2" - "Period 1") / nullif("Period 1", 0)) * 100 >= -10 then 'Kurang'
+        else 'Buruk'
+    end || ')' as "Growth",
+    coalesce(
+        round(("Period 2" / nullif("Target", 0)) * 100, 2) || '%',
+        '0.00%'
+    ) || ' (' || case
+        when ("Period 2" / nullif("Target", 0)) * 100 > 100 then 'Baik'
+        when ("Period 2" / nullif("Target", 0)) * 100 >= 80 then 'Cukup'
+        when ("Period 2" / nullif("Target", 0)) * 100 >= 70 then 'Kurang'
+        else 'Buruk'
+    end || ')' as "Achievement",
+    coalesce("Buying Power Period 1", '') as "Buying Power Period 1",
+    coalesce("Buying Power Period 2", '') as "Buying Power Period 2",
+    $P{dateFromPeriod1} || ' s/d ' || $P{dateToPeriod1} as "periode1Date",
+    $P{dateFromPeriod2} || ' s/d ' || $P{dateToPeriod2} as "periode2Date"
+from
+    (
+        (
+            select
+                'Total Sales' as "Name",
+                (
+                    select
+                        coalesce(sum(grandtotal_lines), 0)
+                    from
+                        order_line_period1
+                    where
+                        bpartner_group_name = 'Dispensing'
+                        or bpartner_group_name = 'Lisensi'
+                        or doctype_name = 'Sales Order Online'
+                        or org_name like '%Klinik%'
+                ) as "Period 1",
+                (
+                    select
+                        coalesce(sum(grandtotal_lines), 0)
+                    from
+                        order_line_period2
+                    where
+                        bpartner_group_name = 'Dispensing'
+                        or bpartner_group_name = 'Lisensi'
+                        or doctype_name = 'Sales Order Online'
+                        or org_name like '%Klinik%'
+                ) as "Period 2",
+                (
+                    select
+                        coalesce(sum(amount), 0)
+                    from
+                        sales_target
+                    where
+                        org_klinik_id is not null
+                        or klinik_name like '%Klinik%'
+                        or c_bp_group_name = 'Dispensing'
+                        or c_bp_group_name = 'Lisensi'
+                        or c_doctype_name = 'Sales Order Online'
+                ) as "Target",
+                (
+                    select
+                        coalesce(sum(grandtotal_lines), 0)
+                    from
+                        order_line_period1
+                    where
+                        bpartner_group_name = 'Dispensing'
+                        or bpartner_group_name = 'Lisensi'
+                        or doctype_name = 'Sales Order Online'
+                        or org_name like '%Klinik%'
+                ) as "Pembanding Period 1",
+                (
+                    select
+                        coalesce(sum(grandtotal_lines), 0)
+                    from
+                        order_line_period2
+                    where
+                        bpartner_group_name = 'Dispensing'
+                        or bpartner_group_name = 'Lisensi'
+                        or doctype_name = 'Sales Order Online'
+                        or org_name like '%Klinik%'
+                ) as "Pembanding Period 2",
+                null as "Buying Power Period 1",
+                null as "Buying Power Period 2"
+        )
+        union all
+        (
+            select
+                'Dispensing' as "Name",
+                (
+                    select
+                        coalesce(sum(grandtotal_lines), 0)
+                    from
+                        order_line_period1
+                    where
+                        bpartner_group_name = 'Dispensing'
+                ) as "Period 1",
+                (
+                    select
+                        coalesce(sum(grandtotal_lines), 0)
+                    from
+                        order_line_period2
+                    where
+                        bpartner_group_name = 'Dispensing'
+                ) as "Period 2",
+                (
+                    select
+                        coalesce(sum(amount), 0)
+                    from
+                        sales_target
+                    where
+                        c_bp_group_name = 'Dispensing'
+                ) as "Target",
+                (
+                    select
+                        coalesce(sum(grandtotal_lines), 0)
+                    from
+                        order_line_period1
+                    where
+                        bpartner_group_name = 'Dispensing'
+                        or bpartner_group_name = 'Lisensi'
+                        or doctype_name = 'Sales Order Online'
+                        or org_name like '%Klinik%'
+                ) as "Pembanding Period 1",
+                (
+                    select
+                        coalesce(sum(grandtotal_lines), 0)
+                    from
+                        order_line_period2
+                    where
+                        bpartner_group_name = 'Dispensing'
+                        or bpartner_group_name = 'Lisensi'
+                        or doctype_name = 'Sales Order Online'
+                        or org_name like '%Klinik%'
+                ) as "Pembanding Period 2",
+                null as "Buying Power Period 1",
+                null as "Buying Power Period 2"
+        )
+        union all
+        (
+            select
+                'Lisensi' as "Name",
+                (
+                    select
+                        coalesce(sum(grandtotal_lines), 0)
+                    from
+                        order_line_period1
+                    where
+                        bpartner_group_name = 'Lisensi'
+                ) as "Period 1",
+                (
+                    select
+                        coalesce(sum(grandtotal_lines), 0)
+                    from
+                        order_line_period2
+                    where
+                        bpartner_group_name = 'Lisensi'
+                ) as "Period 2",
+                (
+                    select
+                        coalesce(sum(amount), 0)
+                    from
+                        sales_target
+                    where
+                        c_bp_group_name = 'Lisensi'
+                ) as "Target",
+                (
+                    select
+                        coalesce(sum(grandtotal_lines), 0)
+                    from
+                        order_line_period1
+                    where
+                        bpartner_group_name = 'Dispensing'
+                        or bpartner_group_name = 'Lisensi'
+                        or doctype_name = 'Sales Order Online'
+                        or org_name like '%Klinik%'
+                ) as "Pembanding Period 1",
+                (
+                    select
+                        coalesce(sum(grandtotal_lines), 0)
+                    from
+                        order_line_period2
+                    where
+                        bpartner_group_name = 'Dispensing'
+                        or bpartner_group_name = 'Lisensi'
+                        or doctype_name = 'Sales Order Online'
+                        or org_name like '%Klinik%'
+                ) as "Pembanding Period 2",
+                null as "Buying Power Period 1",
+                null as "Buying Power Period 2"
+        )
+        union all
+        (
+            select
+                'Sales Online' as "Name",
+                (
+                    select
+                        coalesce(sum(grandtotal_lines), 0)
+                    from
+                        order_line_period1
+                    where
+                        doctype_name = 'Sales Order Online'
+                ) as "Period 1",
+                (
+                    select
+                        coalesce(sum(grandtotal_lines), 0)
+                    from
+                        order_line_period2
+                    where
+                        doctype_name = 'Sales Order Online'
+                ) as "Period 2",
+                (
+                    select
+                        coalesce(sum(amount), 0)
+                    from
+                        sales_target
+                    where
+                        c_doctype_name = 'Sales Order Online'
+                ) as "Target",
+                (
+                    select
+                        coalesce(sum(grandtotal_lines), 0)
+                    from
+                        order_line_period1
+                    where
+                        bpartner_group_name = 'Dispensing'
+                        or bpartner_group_name = 'Lisensi'
+                        or doctype_name = 'Sales Order Online'
+                        or org_name like '%Klinik%'
+                ) as "Pembanding Period 1",
+                (
+                    select
+                        coalesce(sum(grandtotal_lines), 0)
+                    from
+                        order_line_period2
+                    where
+                        bpartner_group_name = 'Dispensing'
+                        or bpartner_group_name = 'Lisensi'
+                        or doctype_name = 'Sales Order Online'
+                        or org_name like '%Klinik%'
+                ) as "Pembanding Period 2",
+                null as "Buying Power Period 1",
+                null as "Buying Power Period 2"
+        )
+        union all
+        (
+            select
+                'Sales Own Klinik' as "Name",
+                (
+                    select
+                        coalesce(sum(grandtotal_lines), 0)
+                    from
+                        order_line_period1
+                    where
+                        org_name like '%Klinik%'
+                ) as "Period 1",
+                (
+                    select
+                        coalesce(sum(grandtotal_lines), 0)
+                    from
+                        order_line_period2
+                    where
+                        org_name like '%Klinik%'
+                ) as "Period 2",
+                (
+                    select
+                        coalesce(sum(amount), 0)
+                    from
+                        sales_target
+                    where
+                        klinik_name like '%Klinik%'
+                ) as "Target",
+                (
+                    select
+                        coalesce(sum(grandtotal_lines), 0)
+                    from
+                        order_line_period1
+                    where
+                        bpartner_group_name = 'Dispensing'
+                        or bpartner_group_name = 'Lisensi'
+                        or doctype_name = 'Sales Order Online'
+                        or org_name like '%Klinik%'
+                ) as "Pembanding Period 1",
+                (
+                    select
+                        coalesce(sum(grandtotal_lines), 0)
+                    from
+                        order_line_period2
+                    where
+                        bpartner_group_name = 'Dispensing'
+                        or bpartner_group_name = 'Lisensi'
+                        or doctype_name = 'Sales Order Online'
+                        or org_name like '%Klinik%'
+                ) as "Pembanding Period 2",
+                null as "Buying Power Period 1",
+                null as "Buying Power Period 2"
+        )
+        union all
+        (
+            select
+                '- ' || list_klinik."klinik_name",
+                "Period 1",
+                "Period 2",
+                (
+                    select
+                        coalesce(sum(amount), 0)
+                    from
+                        sales_target
+                    where
+                        klinik_name = list_klinik."klinik_name"
+                ) as "Target",
+                (
+                    select
+                        coalesce(sum(grandtotal_lines), 0)
+                    from
+                        order_line_period2
+                    where
+                        org_name like '%Klinik%'
+                ) as "Pembanding Period 1",
+                (
+                    select
+                        coalesce(sum(grandtotal_lines), 0)
+                    from
+                        order_line_period2
+                    where
+                        org_name like '%Klinik%'
+                ) as "Pembanding Period 2",
+                coalesce(
+                    to_char(
+                        round(
+                            nullif(buying_power_per_klinik1.buying_power, 0),
+                            2
+                        ),
+                        'FM999G999G999G999G999D00'
+                    ),
+                    '0.00'
+                ) as "Buying Power Period 1",
+                coalesce(
+                    to_char(
+                        round(
+                            nullif(buying_power_per_klinik2.buying_power, 0),
+                            2
+                        ),
+                        'FM999G999G999G999G999D00'
+                    ),
+                    '0.00'
+                ) as "Buying Power Period 2"
+            from
+                list_klinik
+                left join klinik_period1 on list_klinik.klinik_name = klinik_period1."Name"
+                left join klinik_period2 on list_klinik.klinik_name = klinik_period2."Name"
+                left join buying_power_per_klinik1 on list_klinik.klinik_name = buying_power_per_klinik1.klinik
+                left join buying_power_per_klinik2 on list_klinik.klinik_name = buying_power_per_klinik2.klinik
+        )
+        union all
+        (
+            select
+                'Sales Produk' as "Name",
+                (
+                    select
+                        coalesce(sum(grandtotal_lines_no_disc), 0)
+                    from
+                        order_line_period1
+                    where
+                        em_gse_tipetransaksi in ('TO', 'TR', 'PKO', 'TRO', 'TOO', 'PK', 'TK')
+                        and product_category_value in ('PC00001', 'PC00003', 'PC00005')
+                ) as "Period 1",
+                (
+                    select
+                        coalesce(sum(grandtotal_lines_no_disc), 0)
+                    from
+                        order_line_period2
+                    where
+                        em_gse_tipetransaksi in ('TO', 'TR', 'PKO', 'TRO', 'TOO', 'PK', 'TK')
+                        and product_category_value in ('PC00001', 'PC00003', 'PC00005')
+                ) as "Period 2",
+                (
+                    select
+                        coalesce(sum(amount), 0)
+                    from
+                        sales_target
+                    where
+                        tipetrx in ('TO', 'TK')
+                ) as "Target",
+                (
+                    select
+                        coalesce(sum(grandtotal_lines_no_disc), 0)
+                    from
+                        order_line_period1
+                    where
+                        em_gse_tipetransaksi in ('TO', 'TR', 'PKO', 'TRO', 'TOO', 'PK', 'TK')
+                        and product_category_value in ('PC00001', 'PC00003', 'PC00005')
+                ) as "Pembanding Period 1",
+                (
+                    select
+                        coalesce(sum(grandtotal_lines_no_disc), 0)
+                    from
+                        order_line_period2
+                    where
+                        em_gse_tipetransaksi in ('TO', 'TR', 'PKO', 'TRO', 'TOO', 'PK', 'TK')
+                        and product_category_value in ('PC00001', 'PC00003', 'PC00005')
+                ) as "Pembanding Period 2",
+                null as "Buying Power Period 1",
+                null as "Buying Power Period 2"
+        )
+        union all
+        (
+            select
+                '- Sales Produk Kosmetik' as "Name",
+                (
+                    select
+                        coalesce(sum(grandtotal_lines_no_disc), 0)
+                    from
+                        order_line_period1
+                    where
+                        em_gse_tipetransaksi in ('TO', 'TR', 'PK')
+                        and product_category_value in ('PC00001')
+                ) as "Period 1",
+                (
+                    select
+                        coalesce(sum(grandtotal_lines_no_disc), 0)
+                    from
+                        order_line_period2
+                    where
+                        em_gse_tipetransaksi in ('TO', 'TR', 'PK')
+                        and product_category_value in ('PC00001')
+                ) as "Period 2",
+                (
+                    select
+                        coalesce(sum(amount), 0)
+                    from
+                        sales_target
+                    where
+                        tipetrx in ('TK')
+                ) as "Target",
+                (
+                    select
+                        coalesce(sum(grandtotal_lines_no_disc), 0)
+                    from
+                        order_line_period1
+                    where
+                        em_gse_tipetransaksi in ('TO', 'TR', 'PKO', 'TRO', 'TOO', 'PK', 'TK')
+                        and product_category_value in ('PC00001', 'PC00003', 'PC00005')
+                ) as "Pembanding Period 1",
+                (
+                    select
+                        coalesce(sum(grandtotal_lines_no_disc), 0)
+                    from
+                        order_line_period2
+                    where
+                        em_gse_tipetransaksi in ('TO', 'TR', 'PKO', 'TRO', 'TOO', 'PK', 'TK')
+                        and product_category_value in ('PC00001', 'PC00003', 'PC00005')
+                ) as "Pembanding Period 2",
+                null as "Buying Power Period 1",
+                null as "Buying Power Period 2"
+        )
+        union all
+        (
+            select
+                '- Sales Produk Obat Racik' as "Name",
+                (
+                    select
+                        coalesce(sum(grandtotal_lines_no_disc), 0)
+                    from
+                        order_line_period1
+                    where
+                        em_gse_tipetransaksi in ('PKO', 'TOO', 'TRO', 'TR', 'PK', 'TO')
+                        and product_category_value in ('PC00003', 'PC00005')
+                ) as "Period 1",
+                (
+                    select
+                        coalesce(sum(grandtotal_lines_no_disc), 0)
+                    from
+                        order_line_period2
+                    where
+                        em_gse_tipetransaksi in ('PKO', 'TOO', 'TRO', 'TR', 'PK', 'TO')
+                        and product_category_value in ('PC00003', 'PC00005')
+                ) as "Period 2",
+                (
+                    select
+                        coalesce(sum(amount), 0)
+                    from
+                        sales_target
+                    where
+                        tipetrx in ('TO')
+                ) as "Target",
+                (
+                    select
+                        coalesce(sum(grandtotal_lines_no_disc), 0)
+                    from
+                        order_line_period1
+                    where
+                        em_gse_tipetransaksi in ('TO', 'TR', 'PKO', 'TRO', 'TOO', 'PK', 'TK')
+                        and product_category_value in ('PC00001', 'PC00003', 'PC00005')
+                ) as "Pembanding Period 1",
+                (
+                    select
+                        coalesce(sum(grandtotal_lines_no_disc), 0)
+                    from
+                        order_line_period2
+                    where
+                        em_gse_tipetransaksi in ('TO', 'TR', 'PKO', 'TRO', 'TOO', 'PK', 'TK')
+                        and product_category_value in ('PC00001', 'PC00003', 'PC00005')
+                ) as "Pembanding Period 2",
+                null as "Buying Power Period 1",
+                null as "Buying Power Period 2"
+        )
+        union all
+        (
+            select
+                'Sales Treatment' as "Name",
+                (
+                    select
+                        coalesce(sum(grandtotal_lines_no_disc), 0)
+                    from
+                        order_line_period1
+                    where
+                        -- em_gse_tipetransaksi in ('DR')
+                        product_category_value in (
+                            'PC00024',
+                            'PC00013',
+                            'PC00014',
+                            'PC00012',
+                            'PC00019',
+                            'PC00027',
+                            'PC00028',
+                            'PC00029',
+                            'PC00030',
+                            'PC00032'
+                        )
+                ) as "Period 1",
+                (
+                    select
+                        coalesce(sum(grandtotal_lines_no_disc), 0)
+                    from
+                        order_line_period2
+                    where
+                        -- em_gse_tipetransaksi in ('DR')
+                        product_category_value in (
+                            'PC00024',
+                            'PC00013',
+                            'PC00014',
+                            'PC00012',
+                            'PC00019',
+                            'PC00027',
+                            'PC00028',
+                            'PC00029',
+                            'PC00030',
+                            'PC00032'
+                        )
+                ) as "Period 2",
+                (
+                    select
+                        coalesce(sum(amount), 0)
+                    from
+                        sales_target
+                    where
+                        tipetrx in ('TR-ST', 'TR-DR')
+                ) as "Target",
+                (
+                    select
+                        coalesce(sum(grandtotal_lines_no_disc), 0)
+                    from
+                        order_line_period1
+                    where
+                        -- em_gse_tipetransaksi in ('DR')
+                        product_category_value in (
+                            'PC00024',
+                            'PC00013',
+                            'PC00014',
+                            'PC00012',
+                            'PC00019',
+                            'PC00027',
+                            'PC00028',
+                            'PC00029',
+                            'PC00030',
+                            'PC00032'
+                        )
+                ) as "Pembanding Period 1",
+                (
+                    select
+                        coalesce(sum(grandtotal_lines_no_disc), 0)
+                    from
+                        order_line_period2
+                    where
+                        -- em_gse_tipetransaksi in ('DR')
+                        product_category_value in (
+                            'PC00024',
+                            'PC00013',
+                            'PC00014',
+                            'PC00012',
+                            'PC00019',
+                            'PC00027',
+                            'PC00028',
+                            'PC00029',
+                            'PC00030',
+                            'PC00032'
+                        )
+                ) as "Pembanding Period 2",
+                null as "Buying Power Period 1",
+                null as "Buying Power Period 2"
+        )
+        union all
+        (
+            select
+                '- Sales Treatment ST' as "Name",
+                (
+                    select
+                        coalesce(sum(grandtotal_lines_no_disc), 0)
+                    from
+                        order_line_period1
+                    where
+                        -- em_gse_tipetransaksi in ('DR')
+                        -- and 
+                        product_category_value in ('PC00024', 'PC00013', 'PC00014')
+                ) as "Period 1",
+                (
+                    select
+                        coalesce(sum(grandtotal_lines_no_disc), 0)
+                    from
+                        order_line_period2
+                    where
+                        -- em_gse_tipetransaksi in ('DR')
+                        -- and 
+                        product_category_value in ('PC00024', 'PC00013', 'PC00014')
+                ) as "Period 2",
+                (
+                    select
+                        coalesce(sum(amount), 0)
+                    from
+                        sales_target
+                    where
+                        tipetrx in ('TR-ST')
+                ) as "Target",
+                (
+                    select
+                        coalesce(sum(grandtotal_lines_no_disc), 0)
+                    from
+                        order_line_period1
+                    where
+                        -- em_gse_tipetransaksi in ('DR')
+                        product_category_value in (
+                            'PC00024',
+                            'PC00013',
+                            'PC00014',
+                            'PC00012',
+                            'PC00019',
+                            'PC00027',
+                            'PC00028',
+                            'PC00029',
+                            'PC00030',
+                            'PC00032'
+                        )
+                ) as "Pembanding Period 1",
+                (
+                    select
+                        coalesce(sum(grandtotal_lines_no_disc), 0)
+                    from
+                        order_line_period2
+                    where
+                        -- em_gse_tipetransaksi in ('DR')
+                        product_category_value in (
+                            'PC00024',
+                            'PC00013',
+                            'PC00014',
+                            'PC00012',
+                            'PC00019',
+                            'PC00027',
+                            'PC00028',
+                            'PC00029',
+                            'PC00030',
+                            'PC00032'
+                        )
+                ) as "Pembanding Period 2",
+                null as "Buying Power Period 1",
+                null as "Buying Power Period 2"
+        )
+        union all
+        (
+            select
+                '- Sales Treatment Dokter' as "Name",
+                (
+                    select
+                        coalesce(sum(grandtotal_lines_no_disc), 0)
+                    from
+                        order_line_period1
+                    where
+                        -- em_gse_tipetransaksi in ('DR')
+                        -- and 
+                        product_category_value in (
+                            'PC00012',
+                            'PC00019',
+                            'PC00027',
+                            'PC00028',
+                            'PC00029',
+                            'PC00030',
+                            'PC00032'
+                        )
+                ) as "Period 1",
+                (
+                    select
+                        coalesce(sum(grandtotal_lines_no_disc), 0)
+                    from
+                        order_line_period2
+                    where
+                        -- em_gse_tipetransaksi in ('DR')
+                        -- and 
+                        product_category_value in (
+                            'PC00012',
+                            'PC00019',
+                            'PC00027',
+                            'PC00028',
+                            'PC00029',
+                            'PC00030',
+                            'PC00032'
+                        )
+                ) as "Period 2",
+                (
+                    select
+                        coalesce(sum(amount), 0)
+                    from
+                        sales_target
+                    where
+                        tipetrx in ('TR-DR')
+                ) as "Target",
+                (
+                    select
+                        coalesce(sum(grandtotal_lines_no_disc), 0)
+                    from
+                        order_line_period1
+                    where
+                        -- em_gse_tipetransaksi in ('DR')
+                        product_category_value in (
+                            'PC00024',
+                            'PC00013',
+                            'PC00014',
+                            'PC00012',
+                            'PC00019',
+                            'PC00027',
+                            'PC00028',
+                            'PC00029',
+                            'PC00030',
+                            'PC00032'
+                        )
+                ) as "Pembanding Period 1",
+                (
+                    select
+                        coalesce(sum(grandtotal_lines_no_disc), 0)
+                    from
+                        order_line_period2
+                    where
+                        -- em_gse_tipetransaksi in ('DR')
+                        product_category_value in (
+                            'PC00024',
+                            'PC00013',
+                            'PC00014',
+                            'PC00012',
+                            'PC00019',
+                            'PC00027',
+                            'PC00028',
+                            'PC00029',
+                            'PC00030',
+                            'PC00032'
+                        )
+                ) as "Pembanding Period 2",
+                null as "Buying Power Period 1",
+                null as "Buying Power Period 2"
+        )
+        union all
+        (
+            select
+                'Total Treatment Dokter' as "Name",
+                (
+                    select
+                        sum("Period 1")
+                    from
+                        treatment_doctor1
+                ) as "Period 1",
+                (
+                    select
+                        sum("Period 2")
+                    from
+                        treatment_doctor2
+                ) as "Period 2",
+                (
+                    select
+                        coalesce(sum(amount), 0)
+                    from
+                        sales_target
+                    where
+                        lower(groupcategory_name) like '%treatment doctor%'
+                ) as "Target",
+                (
+                    select
+                        sum("Period 1")
+                    from
+                        treatment_doctor1
+                ) as "Pembanding Period 1",
+                (
+                    select
+                        sum("Period 2")
+                    from
+                        treatment_doctor2
+                ) as "Pembanding Period 2",
+                null as "Buying Power Period 1",
+                null as "Buying Power Period 2"
+        )
+        union all
+        (
+            select
+                '- ' || replace(
+                    (
+                        replace(
+                            list_treatment_doctor.original_name,
+                            'Treatment Doctor ',
+                            ''
+                        )
+                    ),
+                    '.',
+                    ''
+                ) as "Name",
+                coalesce(treatment_doctor1."Period 1", 0) as "Period 1",
+                coalesce(treatment_doctor2."Period 2", 0) as "Period 2",
+                (
+                    select
+                        coalesce(sum(amount), 0)
+                    from
+                        sales_target
+                    where
+                        lower(groupcategory_name) like '%' || lower(list_treatment_doctor.original_name) || '%'
+                ) as "Target",
+                (
+                    select
+                        sum("Period 1")
+                    from
+                        treatment_doctor1
+                ) as "Pembanding Period 1",
+                (
+                    select
+                        sum("Period 2")
+                    from
+                        treatment_doctor2
+                ) as "Pembanding Period 2",
+                null as "Buying Power Period 1",
+                null as "Buying Power Period 2"
+            from
+                list_treatment_doctor
+                left join treatment_doctor1 on list_treatment_doctor.original_name = treatment_doctor1.original_name
+                left join treatment_doctor2 on list_treatment_doctor.original_name = treatment_doctor2.original_name
+            order by
+                list_treatment_doctor.original_name
+        )
+        union all
+        (
+            select
+                'Total Pasien' as "Name",
+                (
+                    select
+                        *
+                    from
+                        total_pasien_period1
+                ) as "Period 1",
+                (
+                    select
+                        *
+                    from
+                        total_pasien_period2
+                ) as "Period 2",
+                (
+                    select
+                        coalesce(sum(amount), 0)
+                    from
+                        sales_target
+                    where
+                        tipetrx_pasien IN (
+                            'CN-PB',
+                            'CN-PL',
+                            'TL-PB',
+                            'TL-PL',
+                            'TR-PB',
+                            'TR-PL'
+                        )
+                ) as "Target",
+                (
+                    select
+                        *
+                    from
+                        total_pasien_period1
+                ) as "Pembanding Period 1",
+                (
+                    select
+                        *
+                    from
+                        total_pasien_period2
+                ) as "Pembanding Period 2",
+                null as "Buying Power Period 1",
+                null as "Buying Power Period 2"
+        )
+        union all
+        (
+            select
+                'Total Pasien Treatment' as "Name",
+                (
+                    (
+                        select
+                            sum(pasien_lama)
+                        from
+                            total_pasien_baru1
+                    ) + (
+                        select
+                            sum(pasien_lama)
+                        from
+                            total_pasien_lama1
+                    )
+                ) as "Period 1",
+                (
+                    (
+                        select
+                            sum(pasien_lama)
+                        from
+                            total_pasien_baru2
+                    ) + (
+                        select
+                            sum(pasien_lama)
+                        from
+                            total_pasien_lama2
+                    )
+                ) as "Period 2",
+                (
+                    select
+                        coalesce(sum(amount), 0)
+                    from
+                        sales_target
+                    where
+                        tipetrx_pasien IN ('TR-PB', 'TR-PL')
+                ) as "Target",
+                (
+                    select
+                        *
+                    from
+                        total_pasien_period1
+                ) as "Pembanding Period 1",
+                (
+                    select
+                        *
+                    from
+                        total_pasien_period2
+                ) as "Pembanding Period 2",
+                null as "Buying Power Period 1",
+                null as "Buying Power Period 2"
+        )
+        union all
+        (
+            select
+                '- Pasien Treatment Baru' as "Name",
+                (
+                    select
+                        sum(pasien_lama)
+                    from
+                        total_pasien_baru1
+                ) as "Period 1",
+                (
+                    select
+                        sum(pasien_lama)
+                    from
+                        total_pasien_baru2
+                ) as "Period 2",
+                (
+                    select
+                        coalesce(sum(amount), 0)
+                    from
+                        sales_target
+                    where
+                        tipetrx_pasien IN ('TR-PB')
+                ) as "Target",
+                (
+                    (
+                        select
+                            sum(pasien_lama)
+                        from
+                            total_pasien_baru1
+                    ) + (
+                        select
+                            sum(pasien_lama)
+                        from
+                            total_pasien_lama1
+                    )
+                ) as "Pembanding Period 1",
+                (
+                    (
+                        select
+                            sum(pasien_lama)
+                        from
+                            total_pasien_baru2
+                    ) + (
+                        select
+                            sum(pasien_lama)
+                        from
+                            total_pasien_lama2
+                    )
+                ) as "Pembanding Period 2",
+                null as "Buying Power Period 1",
+                null as "Buying Power Period 2"
+        )
+        union all
+        (
+            select
+                '- Pasien Treatment Lama' as "Name",
+                (
+                    select
+                        sum(pasien_lama)
+                    from
+                        total_pasien_lama1
+                ) as "Period 1",
+                (
+                    select
+                        sum(pasien_lama)
+                    from
+                        total_pasien_lama2
+                ) as "Period 2",
+                (
+                    select
+                        coalesce(sum(amount), 0)
+                    from
+                        sales_target
+                    where
+                        tipetrx_pasien IN ('TR-PL')
+                ) as "Target",
+                (
+                    (
+                        select
+                            sum(pasien_lama)
+                        from
+                            total_pasien_baru1
+                    ) + (
+                        select
+                            sum(pasien_lama)
+                        from
+                            total_pasien_lama1
+                    )
+                ) as "Pembanding Period 1",
+                (
+                    (
+                        select
+                            sum(pasien_lama)
+                        from
+                            total_pasien_baru2
+                    ) + (
+                        select
+                            sum(pasien_lama)
+                        from
+                            total_pasien_lama2
+                    )
+                ) as "Pembanding Period 2",
+                null as "Buying Power Period 1",
+                null as "Buying Power Period 2"
+        )
+        union all
+        (
+            select
+                'Total Pasien Counter' as "Name",
+                (
+                    (
+                        select
+                            count(distinct c_order_id)
+                        from
+                            order_line_period1
+                        where
+                            is_customer = 'Y'
+                            AND status_pasien IN ('PL')
+                            AND em_gse_tipetransaksi in ('PK', 'PKO')
+                    ) + (
+                        select
+                            count(distinct c_order_id)
+                        from
+                            order_line_period1
+                        where
+                            is_customer = 'Y'
+                            AND status_pasien IN ('PB')
+                            AND em_gse_tipetransaksi in ('PK', 'PKO')
+                    )
+                ) as "Period 1",
+                (
+                    (
+                        select
+                            count(distinct c_order_id)
+                        from
+                            order_line_period2
+                        where
+                            is_customer = 'Y'
+                            AND status_pasien IN ('PL')
+                            AND em_gse_tipetransaksi in ('PK', 'PKO')
+                    ) + (
+                        select
+                            count(distinct c_order_id)
+                        from
+                            order_line_period2
+                        where
+                            is_customer = 'Y'
+                            AND status_pasien IN ('PB')
+                            AND em_gse_tipetransaksi in ('PK', 'PKO')
+                    )
+                ) as "Period 2",
+                (
+                    select
+                        coalesce(sum(amount), 0)
+                    from
+                        sales_target
+                    where
+                        tipetrx_pasien IN ('CN-PB', 'CN-PL')
+                ) as "Target",
+                (
+                    select
+                        *
+                    from
+                        total_pasien_period1
+                ) as "Pembanding Period 1",
+                (
+                    select
+                        *
+                    from
+                        total_pasien_period2
+                ) as "Pembanding Period 2",
+                null as "Buying Power Period 1",
+                null as "Buying Power Period 2"
+        )
+        union all
+        (
+            select
+                '- Pasien Counter Baru' as "Name",
+                (
+                    select
+                        count(distinct c_order_id)
+                    from
+                        order_line_period1
+                    where
+                        is_customer = 'Y'
+                        AND status_pasien IN ('PB')
+                        AND em_gse_tipetransaksi in ('PK', 'PKO')
+                ) as "Period 1",
+                (
+                    select
+                        count(distinct c_order_id)
+                    from
+                        order_line_period2
+                    where
+                        is_customer = 'Y'
+                        AND status_pasien IN ('PB')
+                        AND em_gse_tipetransaksi in ('PK', 'PKO')
+                ) as "Period 2",
+                (
+                    select
+                        coalesce(sum(amount), 0)
+                    from
+                        sales_target
+                    where
+                        tipetrx_pasien IN ('CN-PB')
+                ) as "Target",
+                (
+                    (
+                        select
+                            count(distinct c_order_id)
+                        from
+                            order_line_period1
+                        where
+                            is_customer = 'Y'
+                            AND status_pasien IN ('PL')
+                            AND em_gse_tipetransaksi in ('PK', 'PKO')
+                    ) + (
+                        select
+                            count(distinct c_order_id)
+                        from
+                            order_line_period1
+                        where
+                            is_customer = 'Y'
+                            AND status_pasien IN ('PB')
+                            AND em_gse_tipetransaksi in ('PK', 'PKO')
+                    )
+                ) as "Pembanding Period 1",
+                (
+                    (
+                        select
+                            count(distinct c_order_id)
+                        from
+                            order_line_period2
+                        where
+                            is_customer = 'Y'
+                            AND status_pasien IN ('PL')
+                            AND em_gse_tipetransaksi in ('PK', 'PKO')
+                    ) + (
+                        select
+                            count(distinct c_order_id)
+                        from
+                            order_line_period2
+                        where
+                            is_customer = 'Y'
+                            AND status_pasien IN ('PB')
+                            AND em_gse_tipetransaksi in ('PK', 'PKO')
+                    )
+                ) as "Pembanding Period 2",
+                null as "Buying Power Period 1",
+                null as "Buying Power Period 2"
+        )
+        union all
+        (
+            select
+                '- Pasien Counter Lama' as "Name",
+                (
+                    select
+                        count(distinct c_order_id)
+                    from
+                        order_line_period1
+                    where
+                        is_customer = 'Y'
+                        AND status_pasien IN ('PL')
+                        AND em_gse_tipetransaksi in ('PK', 'PKO')
+                ) as "Period 1",
+                (
+                    select
+                        count(distinct c_order_id)
+                    from
+                        order_line_period2
+                    where
+                        is_customer = 'Y'
+                        AND status_pasien IN ('PL')
+                        AND em_gse_tipetransaksi in ('PK', 'PKO')
+                ) as "Period 2",
+                (
+                    select
+                        coalesce(sum(amount), 0)
+                    from
+                        sales_target
+                    where
+                        tipetrx_pasien IN ('CN-PL')
+                ) as "Target",
+                (
+                    (
+                        select
+                            count(distinct c_order_id)
+                        from
+                            order_line_period1
+                        where
+                            is_customer = 'Y'
+                            AND status_pasien IN ('PL')
+                            AND em_gse_tipetransaksi in ('PK', 'PKO')
+                    ) + (
+                        select
+                            count(distinct c_order_id)
+                        from
+                            order_line_period1
+                        where
+                            is_customer = 'Y'
+                            AND status_pasien IN ('PB')
+                            AND em_gse_tipetransaksi in ('PK', 'PKO')
+                    )
+                ) as "Pembanding Period 1",
+                (
+                    (
+                        select
+                            count(distinct c_order_id)
+                        from
+                            order_line_period2
+                        where
+                            is_customer = 'Y'
+                            AND status_pasien IN ('PL')
+                            AND em_gse_tipetransaksi in ('PK', 'PKO')
+                    ) + (
+                        select
+                            count(distinct c_order_id)
+                        from
+                            order_line_period2
+                        where
+                            is_customer = 'Y'
+                            AND status_pasien IN ('PB')
+                            AND em_gse_tipetransaksi in ('PK', 'PKO')
+                    )
+                ) as "Pembanding Period 2",
+                null as "Buying Power Period 1",
+                null as "Buying Power Period 2"
+        )
+        union all
+        (
+            select
+                'Total Pasien Telekonsultasi' as "Name",
+                (
+                    (
+                        select
+                            count(distinct c_order_id)
+                        from
+                            order_line_period1
+                        where
+                            is_customer = 'Y'
+                            AND status_pasien IN ('PL')
+                            AND em_gse_tipetransaksi in ('TO', 'TOO')
+                    ) + (
+                        select
+                            count(distinct c_order_id)
+                        from
+                            order_line_period1
+                        where
+                            is_customer = 'Y'
+                            AND status_pasien IN ('PB')
+                            AND em_gse_tipetransaksi in ('TO', 'TOO')
+                    )
+                ) as "Period 1",
+                (
+                    (
+                        select
+                            count(distinct c_order_id)
+                        from
+                            order_line_period2
+                        where
+                            is_customer = 'Y'
+                            AND status_pasien IN ('PL')
+                            AND em_gse_tipetransaksi in ('TO', 'TOO')
+                    ) + (
+                        select
+                            count(distinct c_order_id)
+                        from
+                            order_line_period2
+                        where
+                            is_customer = 'Y'
+                            AND status_pasien IN ('PB')
+                            AND em_gse_tipetransaksi in ('TO', 'TOO')
+                    )
+                ) as "Period 2",
+                (
+                    select
+                        coalesce(sum(amount), 0)
+                    from
+                        sales_target
+                    where
+                        tipetrx_pasien IN ('TL-PB', 'TL-PL')
+                ) as "Target",
+                (
+                    select
+                        *
+                    from
+                        total_pasien_period1
+                ) as "Pembanding Period 1",
+                (
+                    select
+                        *
+                    from
+                        total_pasien_period2
+                ) as "Pembanding Period 2",
+                null as "Buying Power Period 1",
+                null as "Buying Power Period 2"
+        )
+        union all
+        (
+            select
+                '- Pasien Telekonsultasi Baru' as "Name",
+                (
+                    select
+                        count(distinct c_order_id)
+                    from
+                        order_line_period1
+                    where
+                        is_customer = 'Y'
+                        AND status_pasien IN ('PB')
+                        AND em_gse_tipetransaksi in ('TO', 'TOO')
+                ) as "Period 1",
+                (
+                    select
+                        count(distinct c_order_id)
+                    from
+                        order_line_period2
+                    where
+                        is_customer = 'Y'
+                        AND status_pasien IN ('PB')
+                        AND em_gse_tipetransaksi in ('TO', 'TOO')
+                ) as "Period 2",
+                (
+                    select
+                        coalesce(sum(amount), 0)
+                    from
+                        sales_target
+                    where
+                        tipetrx_pasien IN ('TL-PB')
+                ) as "Target",
+                (
+                    (
+                        select
+                            count(distinct c_order_id)
+                        from
+                            order_line_period1
+                        where
+                            is_customer = 'Y'
+                            AND status_pasien IN ('PL')
+                            AND em_gse_tipetransaksi in ('TO', 'TOO')
+                    ) + (
+                        select
+                            count(distinct c_order_id)
+                        from
+                            order_line_period1
+                        where
+                            is_customer = 'Y'
+                            AND status_pasien IN ('PB')
+                            AND em_gse_tipetransaksi in ('TO', 'TOO')
+                    )
+                ) as "Pembanding Period 1",
+                (
+                    (
+                        select
+                            count(distinct c_order_id)
+                        from
+                            order_line_period2
+                        where
+                            is_customer = 'Y'
+                            AND status_pasien IN ('PL')
+                            AND em_gse_tipetransaksi in ('TO', 'TOO')
+                    ) + (
+                        select
+                            count(distinct c_order_id)
+                        from
+                            order_line_period2
+                        where
+                            is_customer = 'Y'
+                            AND status_pasien IN ('PB')
+                            AND em_gse_tipetransaksi in ('TO', 'TOO')
+                    )
+                ) as "Pembanding Period 2",
+                null as "Buying Power Period 1",
+                null as "Buying Power Period 2"
+        )
+        union all
+        (
+            select
+                '- Pasien Telekonsultasi Lama' as "Name",
+                (
+                    select
+                        count(distinct c_order_id)
+                    from
+                        order_line_period1
+                    where
+                        is_customer = 'Y'
+                        AND status_pasien IN ('PL')
+                        AND em_gse_tipetransaksi in ('TO', 'TOO')
+                ) as "Period 1",
+                (
+                    select
+                        count(distinct c_order_id)
+                    from
+                        order_line_period2
+                    where
+                        is_customer = 'Y'
+                        AND status_pasien IN ('PL')
+                        AND em_gse_tipetransaksi in ('TO', 'TOO')
+                ) as "Period 2",
+                (
+                    select
+                        coalesce(sum(amount), 0)
+                    from
+                        sales_target
+                    where
+                        tipetrx_pasien IN ('TL-PB')
+                ) as "Target",
+                (
+                    (
+                        select
+                            count(distinct c_order_id)
+                        from
+                            order_line_period1
+                        where
+                            is_customer = 'Y'
+                            AND status_pasien IN ('PL')
+                            AND em_gse_tipetransaksi in ('TO', 'TOO')
+                    ) + (
+                        select
+                            count(distinct c_order_id)
+                        from
+                            order_line_period1
+                        where
+                            is_customer = 'Y'
+                            AND status_pasien IN ('PB')
+                            AND em_gse_tipetransaksi in ('TO', 'TOO')
+                    )
+                ) as "Pembanding Period 1",
+                (
+                    (
+                        select
+                            count(distinct c_order_id)
+                        from
+                            order_line_period2
+                        where
+                            is_customer = 'Y'
+                            AND status_pasien IN ('PL')
+                            AND em_gse_tipetransaksi in ('TO', 'TOO')
+                    ) + (
+                        select
+                            count(distinct c_order_id)
+                        from
+                            order_line_period2
+                        where
+                            is_customer = 'Y'
+                            AND status_pasien IN ('PB')
+                            AND em_gse_tipetransaksi in ('TO', 'TOO')
+                    )
+                ) as "Pembanding Period 2",
+                null as "Buying Power Period 1",
+                null as "Buying Power Period 2"
+        )
+    ) as data]]>
+	</queryString>
+	<field name="Name" class="java.lang.String"/>
+	<field name="Period 1" class="java.lang.String"/>
+	<field name="Proporsi Period 1" class="java.lang.String"/>
+	<field name="Period 2" class="java.lang.String"/>
+	<field name="Proporsi Period 2" class="java.lang.String"/>
+	<field name="Target" class="java.lang.String"/>
+	<field name="Growth" class="java.lang.String"/>
+	<field name="Achievement" class="java.lang.String"/>
+	<field name="periode1Date" class="java.lang.String"/>
+	<field name="periode2Date" class="java.lang.String"/>
+	<field name="Buying Power Period 1" class="java.lang.String"/>
+	<field name="Buying Power Period 2" class="java.lang.String"/>
+	<background>
+		<band/>
+	</background>
+	<title>
+		<band height="113">
+			<staticText>
+				<reportElement mode="Opaque" x="276" y="71" width="96" height="20" forecolor="#006699" backcolor="#E6E6E6" uuid="56fc7212-9644-45d5-9949-392ad702cf74"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font fontName="DejaVu Sans Mono" size="8" isBold="true"/>
+				</textElement>
+				<text><![CDATA[Periode 1]]></text>
+			</staticText>
+			<staticText>
+				<reportElement mode="Opaque" x="276" y="91" width="96" height="20" forecolor="#006699" backcolor="#E6E6E6" uuid="0e9fcec7-26a9-4eaa-87f5-0c1f778f4b70"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font fontName="DejaVu Sans Mono" size="8" isBold="true"/>
+				</textElement>
+				<text><![CDATA[Periode 2]]></text>
+			</staticText>
+			<staticText>
+				<reportElement mode="Opaque" x="372" y="71" width="164" height="20" forecolor="#000000" backcolor="#E6E6E6" uuid="1f57564c-22c0-4b1d-b805-5eb03e4ea8bf"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font fontName="DejaVu Sans Mono" size="8" isBold="false"/>
+				</textElement>
+				<text><![CDATA[]]></text>
+			</staticText>
+			<staticText>
+				<reportElement mode="Opaque" x="372" y="91" width="164" height="20" forecolor="#000000" backcolor="#E6E6E6" uuid="3eb1e8de-bb75-464d-adb0-55a394149fdf"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font fontName="DejaVu Sans Mono" size="8" isBold="false"/>
+				</textElement>
+				<text><![CDATA[]]></text>
+			</staticText>
+			<textField>
+				<reportElement x="372" y="71" width="164" height="20" forecolor="#000000" uuid="3300287c-0af7-481e-8cef-fe9f9b4d2c2c"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font fontName="DejaVu Sans Mono" size="8" isBold="false"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{periode1Date}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement x="372" y="91" width="164" height="20" forecolor="#000000" uuid="e1f1cb0a-9f36-448c-a394-70e98a178217"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font fontName="DejaVu Sans Mono" size="8" isBold="false"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{periode2Date}]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement mode="Opaque" x="184" y="91" width="92" height="20" forecolor="#000000" backcolor="#FFCCCC" uuid="265d6568-c992-4a87-9b38-0fa7187f755b"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font fontName="DejaVu Sans Mono" size="8" isBold="false"/>
+				</textElement>
+				<text><![CDATA[< 70%]]></text>
+			</staticText>
+			<staticText>
+				<reportElement mode="Opaque" x="184" y="71" width="92" height="20" forecolor="#000000" backcolor="#FFFF66" uuid="03680e07-ed11-4adb-b074-41b54bdbf19c"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font fontName="DejaVu Sans Mono" size="8" isBold="false"/>
+				</textElement>
+				<text><![CDATA[70% - 80%]]></text>
+			</staticText>
+			<staticText>
+				<reportElement mode="Opaque" x="92" y="31" width="92" height="20" forecolor="#000000" backcolor="#99CCFF" uuid="8e451542-899a-408a-b10e-92afcba7d8b5"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font fontName="DejaVu Sans Mono" size="8" isBold="false"/>
+				</textElement>
+				<text><![CDATA[> 10%]]></text>
+			</staticText>
+			<staticText>
+				<reportElement mode="Opaque" x="92" y="51" width="92" height="20" forecolor="#000000" backcolor="#CCFFCC" uuid="76100e80-0e7b-4e19-b05d-b8c24287e216"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font fontName="DejaVu Sans Mono" size="8" isBold="false"/>
+				</textElement>
+				<text><![CDATA[0% - 10%]]></text>
+			</staticText>
+			<staticText>
+				<reportElement mode="Opaque" x="92" y="91" width="92" height="20" forecolor="#000000" backcolor="#FFCCCC" uuid="5338ab1f-7c24-4386-a9ed-eca2eefab14d"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font fontName="DejaVu Sans Mono" size="8" isBold="false"/>
+				</textElement>
+				<text><![CDATA[< -10%]]></text>
+			</staticText>
+			<staticText>
+				<reportElement mode="Opaque" x="184" y="31" width="92" height="20" forecolor="#000000" backcolor="#99CCFF" uuid="5cecf22b-9e4f-4bc1-a6ff-222bac8081a2"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font fontName="DejaVu Sans Mono" size="8" isBold="false"/>
+				</textElement>
+				<text><![CDATA[> 100%]]></text>
+			</staticText>
+			<staticText>
+				<reportElement mode="Opaque" x="0" y="11" width="92" height="20" forecolor="#006699" backcolor="#E6E6E6" uuid="a7b487e1-f7d8-4734-acf0-22503b22196f"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font fontName="DejaVu Sans Mono" size="8" isBold="true"/>
+				</textElement>
+				<text><![CDATA[Kriteria]]></text>
+			</staticText>
+			<staticText>
+				<reportElement mode="Opaque" x="0" y="71" width="92" height="20" forecolor="#000000" backcolor="#E6E6E6" uuid="d4d2dc72-e36d-4653-b8f4-c3146eb44ba0"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font fontName="DejaVu Sans Mono" size="8" isBold="false"/>
+				</textElement>
+				<text><![CDATA[Kurang]]></text>
+			</staticText>
+			<staticText>
+				<reportElement mode="Opaque" x="0" y="51" width="92" height="20" forecolor="#000000" backcolor="#E6E6E6" uuid="4c19ca1c-ff76-4281-abc3-8d764eb9d041"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font fontName="DejaVu Sans Mono" size="8" isBold="false"/>
+				</textElement>
+				<text><![CDATA[Cukup]]></text>
+			</staticText>
+			<staticText>
+				<reportElement mode="Opaque" x="0" y="31" width="92" height="20" forecolor="#000000" backcolor="#E6E6E6" uuid="c0f75563-81b6-4164-b0bb-c5ebba20a54a"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font fontName="DejaVu Sans Mono" size="8" isBold="false"/>
+				</textElement>
+				<text><![CDATA[Baik]]></text>
+			</staticText>
+			<staticText>
+				<reportElement mode="Opaque" x="92" y="71" width="92" height="20" forecolor="#000000" backcolor="#FFFF66" uuid="4abcddb9-5e1b-4277-ad60-1b3e24d2bc30"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font fontName="DejaVu Sans Mono" size="8" isBold="false"/>
+				</textElement>
+				<text><![CDATA[-10% - 0%]]></text>
+			</staticText>
+			<staticText>
+				<reportElement mode="Opaque" x="184" y="11" width="92" height="20" forecolor="#006699" backcolor="#E6E6E6" uuid="e66ef80f-4cb3-4729-af05-82d55dd415c4"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font fontName="DejaVu Sans Mono" size="8" isBold="true"/>
+				</textElement>
+				<text><![CDATA[Achievement (%)]]></text>
+			</staticText>
+			<staticText>
+				<reportElement mode="Opaque" x="92" y="11" width="92" height="20" forecolor="#006699" backcolor="#E6E6E6" uuid="8744f64e-e322-490f-a91c-277ef9833fbc"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font fontName="DejaVu Sans Mono" size="8" isBold="true"/>
+				</textElement>
+				<text><![CDATA[Growth (%)]]></text>
+			</staticText>
+			<staticText>
+				<reportElement mode="Opaque" x="0" y="91" width="92" height="20" forecolor="#000000" backcolor="#E6E6E6" uuid="b90aec05-2ef0-4765-93f5-373e291f1c0f"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font fontName="DejaVu Sans Mono" size="8" isBold="false"/>
+				</textElement>
+				<text><![CDATA[Buruk]]></text>
+			</staticText>
+			<staticText>
+				<reportElement mode="Opaque" x="184" y="51" width="92" height="20" forecolor="#000000" backcolor="#CCFFCC" uuid="a5130011-f5ca-4ae4-8ae5-7d05373ce356"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font fontName="DejaVu Sans Mono" size="8" isBold="false"/>
+				</textElement>
+				<text><![CDATA[80% - 100%]]></text>
+			</staticText>
+		</band>
+	</title>
+	<pageHeader>
+		<band height="10"/>
+	</pageHeader>
+	<columnHeader>
+		<band height="30">
+			<staticText>
+				<reportElement mode="Opaque" x="0" y="0" width="164" height="30" forecolor="#006699" backcolor="#E6E6E6" uuid="0b03d613-0fc0-47f7-a364-da6aecb00660"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font fontName="DejaVu Sans Mono" size="8" isBold="true"/>
+					<paragraph leftIndent="5" rightIndent="5"/>
+				</textElement>
+				<text><![CDATA[Name]]></text>
+			</staticText>
+			<staticText>
+				<reportElement mode="Opaque" x="164" y="0" width="135" height="30" forecolor="#006699" backcolor="#E6E6E6" uuid="1125e374-4d61-4451-892d-7865a8f6d2cd"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font fontName="DejaVu Sans Mono" size="8" isBold="true"/>
+					<paragraph leftIndent="5" rightIndent="5"/>
+				</textElement>
+				<text><![CDATA[Period 1]]></text>
+			</staticText>
+			<staticText>
+				<reportElement mode="Opaque" x="299" y="0" width="61" height="30" forecolor="#006699" backcolor="#E6E6E6" uuid="4f4f62ac-645b-4fc1-ba04-e8c000ed5a9a"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font fontName="DejaVu Sans Mono" size="8" isBold="true"/>
+					<paragraph leftIndent="5" rightIndent="5"/>
+				</textElement>
+				<text><![CDATA[Proporsi Period 1]]></text>
+			</staticText>
+			<staticText>
+				<reportElement mode="Opaque" x="360" y="0" width="126" height="30" forecolor="#006699" backcolor="#E6E6E6" uuid="83daed4a-8b30-49ef-bc7c-ed5136a8eb3b"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font fontName="DejaVu Sans Mono" size="8" isBold="true"/>
+					<paragraph leftIndent="5" rightIndent="5"/>
+				</textElement>
+				<text><![CDATA[Period 2]]></text>
+			</staticText>
+			<staticText>
+				<reportElement mode="Opaque" x="486" y="0" width="61" height="30" forecolor="#006699" backcolor="#E6E6E6" uuid="d5e91fae-733f-4cd3-956f-10a3f895f370"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font fontName="DejaVu Sans Mono" size="8" isBold="true"/>
+					<paragraph leftIndent="5" rightIndent="5"/>
+				</textElement>
+				<text><![CDATA[Proporsi Period 2]]></text>
+			</staticText>
+			<staticText>
+				<reportElement mode="Opaque" x="547" y="0" width="118" height="30" forecolor="#006699" backcolor="#E6E6E6" uuid="b5326cca-2378-4b56-91eb-eb3f4f9b1fdb"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font fontName="DejaVu Sans Mono" size="8" isBold="true"/>
+					<paragraph leftIndent="5" rightIndent="5"/>
+				</textElement>
+				<text><![CDATA[Target]]></text>
+			</staticText>
+			<staticText>
+				<reportElement mode="Opaque" x="665" y="0" width="105" height="30" forecolor="#006699" backcolor="#E6E6E6" uuid="4de3712a-a946-48cc-afae-5fe79a69e768"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font fontName="DejaVu Sans Mono" size="8" isBold="true"/>
+					<paragraph leftIndent="5" rightIndent="5"/>
+				</textElement>
+				<text><![CDATA[Growth]]></text>
+			</staticText>
+			<staticText>
+				<reportElement mode="Opaque" x="770" y="0" width="97" height="30" forecolor="#006699" backcolor="#E6E6E6" uuid="434df543-ca5d-4025-acac-79ba95674c34"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font fontName="DejaVu Sans Mono" size="8" isBold="true"/>
+					<paragraph leftIndent="5" rightIndent="5"/>
+				</textElement>
+				<text><![CDATA[Achievement]]></text>
+			</staticText>
+			<staticText>
+				<reportElement mode="Opaque" x="867" y="0" width="96" height="30" forecolor="#006699" backcolor="#E6E6E6" uuid="d1432d9d-a02a-4e98-9cf0-ab79a7d15915"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font fontName="DejaVu Sans Mono" size="8" isBold="true"/>
+					<paragraph leftIndent="5" rightIndent="5"/>
+				</textElement>
+				<text><![CDATA[Buying Power Period 1]]></text>
+			</staticText>
+			<staticText>
+				<reportElement mode="Opaque" x="963" y="0" width="96" height="30" forecolor="#006699" backcolor="#E6E6E6" uuid="e1db93b1-c43a-4192-a59e-a62bdebd0555"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font fontName="DejaVu Sans Mono" size="8" isBold="true"/>
+					<paragraph leftIndent="5" rightIndent="5"/>
+				</textElement>
+				<text><![CDATA[Buying Power Period 2]]></text>
+			</staticText>
+		</band>
+	</columnHeader>
+	<detail>
+		<band height="20">
+			<textField isStretchWithOverflow="true">
+				<reportElement mode="Opaque" x="164" y="0" width="135" height="20" backcolor="#FFFFFF" uuid="28957d61-767f-4c62-8f34-8c39ab13d111"/>
+				<textElement textAlignment="Right" verticalAlignment="Middle">
+					<font fontName="DejaVu Sans Mono" size="8"/>
+					<paragraph leftIndent="5" rightIndent="5"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{Period 1}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true">
+				<reportElement mode="Opaque" x="299" y="0" width="61" height="20" backcolor="#FFFFFF" uuid="bf656f89-4942-4125-ba07-a836995a4faf"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font fontName="DejaVu Sans Mono" size="8"/>
+					<paragraph leftIndent="5" rightIndent="5"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{Proporsi Period 1}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true">
+				<reportElement mode="Opaque" x="360" y="0" width="126" height="20" backcolor="#FFFFFF" uuid="0023eb44-e1a0-4db0-b9ce-384b8b457d26"/>
+				<textElement textAlignment="Right" verticalAlignment="Middle">
+					<font fontName="DejaVu Sans Mono" size="8"/>
+					<paragraph leftIndent="5" rightIndent="5"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{Period 2}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true">
+				<reportElement mode="Opaque" x="486" y="0" width="61" height="20" backcolor="#FFFFFF" uuid="73fea02f-619a-4017-ab43-14011088a511"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font fontName="DejaVu Sans Mono" size="8"/>
+					<paragraph leftIndent="5" rightIndent="5"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{Proporsi Period 2}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true">
+				<reportElement mode="Opaque" x="547" y="0" width="118" height="20" backcolor="#FFFFFF" uuid="e9c79427-21e5-400a-af60-2bbfc81ec80a"/>
+				<textElement textAlignment="Right" verticalAlignment="Middle">
+					<font fontName="DejaVu Sans Mono" size="8"/>
+					<paragraph leftIndent="5" rightIndent="5"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{Target}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true">
+				<reportElement style="GrowthStyle" mode="Opaque" x="665" y="0" width="105" height="20" uuid="29839302-c475-4875-991e-cd481475623b"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font fontName="DejaVu Sans Mono" size="8"/>
+					<paragraph leftIndent="5" rightIndent="5"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{Growth}.replace(" (Baik)", "").replace(" (Cukup)", "").replace(" (Kurang)", "").replace(" (Buruk)", "")]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true">
+				<reportElement style="AchievementStyle" mode="Opaque" x="770" y="0" width="97" height="20" uuid="b3b29c22-732e-4d55-a754-a2cb0668a967"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font fontName="DejaVu Sans Mono" size="8"/>
+					<paragraph leftIndent="5" rightIndent="5"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{Achievement}.replace(" (Baik)", "").replace(" (Cukup)", "").replace(" (Kurang)", "").replace(" (Buruk)", "")]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true">
+				<reportElement mode="Opaque" x="867" y="0" width="96" height="20" backcolor="#FFFFFF" uuid="0e193c8b-ab73-4ba9-a8f1-db8cbb0ff173"/>
+				<textElement textAlignment="Right" verticalAlignment="Middle">
+					<font fontName="DejaVu Sans Mono" size="8"/>
+					<paragraph leftIndent="5" rightIndent="5"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{Buying Power Period 1}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true">
+				<reportElement mode="Opaque" x="0" y="0" width="164" height="20" backcolor="#FFFFFF" uuid="688415bc-f486-4a34-ad8d-9d06441edf27"/>
+				<textElement verticalAlignment="Middle">
+					<font fontName="DejaVu Sans Mono" size="8"/>
+					<paragraph leftIndent="5" rightIndent="5"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{Name}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true">
+				<reportElement mode="Opaque" x="963" y="0" width="96" height="20" backcolor="#FFFFFF" uuid="4822fc40-8a7c-4a46-bb70-8defadba14bf"/>
+				<textElement textAlignment="Right" verticalAlignment="Middle">
+					<font fontName="DejaVu Sans Mono" size="8"/>
+					<paragraph leftIndent="5" rightIndent="5"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{Buying Power Period 2}]]></textFieldExpression>
+			</textField>
+		</band>
+	</detail>
+	<columnFooter>
+		<band/>
+	</columnFooter>
+	<pageFooter>
+		<band/>
+	</pageFooter>
+	<summary>
+		<band/>
+	</summary>
+</jasperReport>
